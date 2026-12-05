@@ -417,8 +417,13 @@ function brewTo(id, ms = 1100, then) {
   }, ms);
 }
 
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
 function apiKey() {
-  return (GOOGLE_MAPS_API_KEY || localStorage.getItem("bbc_google_key") || "").trim();
+  return (GOOGLE_MAPS_API_KEY || store.get("bbc_google_key") || "").trim();
 }
 function isLive() { return !!apiKey(); }
 
@@ -443,7 +448,7 @@ function refreshModePill() {
   const pill = $("mode-pill");
   pill.textContent = isLive() ? "Live (Google Places)" : "Demo mode";
   pill.classList.toggle("live", isLive());
-  $("key-input").value = GOOGLE_MAPS_API_KEY ? "(set in the file)" : (localStorage.getItem("bbc_google_key") || "");
+  $("key-input").value = GOOGLE_MAPS_API_KEY ? "(set in the file)" : (store.get("bbc_google_key") || "");
   $("key-input").disabled = !!GOOGLE_MAPS_API_KEY;
 }
 
@@ -1066,13 +1071,13 @@ $("btn-bracket").addEventListener("click", () => {
 
 $("btn-save-key").addEventListener("click", () => {
   const v = $("key-input").value.trim();
-  if (v) localStorage.setItem("bbc_google_key", v);
+  if (v) store.set("bbc_google_key", v);
   state.placesPromise = null;
   refreshModePill();
   if (!state.coords) locate(); else prefetchPlaces();
 });
 $("btn-clear-key").addEventListener("click", () => {
-  localStorage.removeItem("bbc_google_key");
+  store.del("bbc_google_key");
   state.placesPromise = null;
   refreshModePill();
   prefetchPlaces();
