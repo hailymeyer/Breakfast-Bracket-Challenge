@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breakfast Bracket Challenge</title>
+<style>
+  :root {
+    --cream: #fff6e5;
+    --paper: #fffdf7;
+    --coffee: #4a2c1d;
+    --coffee-2: #7a4a2e;
+    --yolk: #f6b928;
+    --yolk-soft: #fde9b3;
+    --bacon: #c8432b;
+    --bacon-soft: #f6d4cc;
+    --ink: #2b1a10;
+    --muted: #7d6656;
+    --line: #e7d6bd;
+    --good: #2f7d4f;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--cream);
+    background-image: radial-gradient(circle at 1px 1px, rgba(122,74,46,.08) 1px, transparent 0);
+    background-size: 18px 18px;
+    color: var(--ink);
+    min-height: 100vh;
+  }
+  .screen { display: none; max-width: 980px; margin: 0 auto; padding: 24px 18px 48px; }
+  .screen.active { display: block; animation: fadeIn .35s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  h1, h2, h3 { margin: 0; }
+  .title {
+    font-family: "Rockwell", "Roboto Slab", "Georgia", serif;
+    font-weight: 800; letter-spacing: .5px; color: var(--coffee);
+  }
+  .sub { color: var(--muted); }
+  .center { text-align: center; }
+
+  .btn {
+    appearance: none; border: 0; cursor: pointer;
+    background: var(--bacon); color: #fff;
+    font-size: 1.15rem; font-weight: 700; letter-spacing: .3px;
+    padding: 15px 34px; border-radius: 999px;
+    box-shadow: 0 4px 0 #8f2c1a;
+    transition: transform .08s ease, box-shadow .08s ease, opacity .2s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #8f2c1a; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  .btn.secondary { background: var(--paper); color: var(--coffee); box-shadow: 0 3px 0 var(--line); border: 2px solid var(--line); font-size: 1rem; padding: 10px 22px; }
+  .btn.small { font-size: .95rem; padding: 9px 18px; }
+  .linkish { background: none; border: 0; color: var(--coffee-2); text-decoration: underline; cursor: pointer; font-size: .95rem; padding: 6px; }
+  .linkish:disabled { opacity: .4; cursor: not-allowed; }
+
+  .card { background: var(--paper); border: 2px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: 0 6px 18px rgba(74,44,29,.08); }
+
+  /* Welcome */
+  #welcome { padding-top: 40px; }
+  .logo-wrap { max-width: 520px; margin: 0 auto; }
+  .logo-wrap svg { width: 100%; height: auto; display: block; }
+  .welcome-title { font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.05; margin: 18px 0 10px; }
+  .welcome-tag { font-size: 1.1rem; margin-bottom: 30px; }
+
+  /* Distance */
+  .distance-card { max-width: 560px; margin: 30px auto 0; }
+  .miles-row { display: flex; align-items: center; gap: 14px; margin: 20px 0 6px; }
+  .miles-row input[type=range] { flex: 1; accent-color: var(--bacon); height: 28px; }
+  .miles-num { width: 86px; font-size: 1.3rem; font-weight: 700; padding: 8px; border: 2px solid var(--line); border-radius: 10px; text-align: center; color: var(--coffee); background: #fff; }
+  .miles-big { font-size: 2.6rem; font-weight: 800; color: var(--bacon); }
+  .status { margin: 16px 0; padding: 12px 14px; border-radius: 10px; background: var(--yolk-soft); font-size: .97rem; }
+  .status.ok { background: #dff1e5; color: #1f5a36; }
+  .status.err { background: var(--bacon-soft); color: #7c2414; }
+  details.settings { margin-top: 18px; border-top: 1px dashed var(--line); padding-top: 12px; }
+  details.settings summary { cursor: pointer; color: var(--coffee-2); font-weight: 600; }
+  details.settings input[type=text] { width: 100%; padding: 10px; border: 2px solid var(--line); border-radius: 10px; font-size: .95rem; margin: 8px 0; }
+  .fine { font-size: .85rem; color: var(--muted); }
+  .mode-pill { display: inline-block; font-size: .8rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--yolk-soft); color: var(--coffee); }
+  .mode-pill.live { background: #dff1e5; color: #1f5a36; }
+
+  /* Bracket */
+  .bracket-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .bracket-head h2 { font-size: 1.7rem; }
+  .round-label { font-weight: 700; color: var(--bacon); text-transform: uppercase; letter-spacing: 1.5px; font-size: .85rem; }
+  .matchup { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 14px; margin: 10px 0 22px; }
+  .vs { align-self: center; font-family: Georgia, serif; font-weight: 800; font-size: 1.6rem; color: var(--coffee-2); }
+  .choice {
+    background: var(--paper); border: 3px solid var(--line); border-radius: var(--radius);
+    padding: 18px 14px; cursor: pointer; text-align: center; font: inherit; color: inherit;
+    transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+  }
+  .choice:hover, .choice:focus-visible { border-color: var(--yolk); transform: translateY(-3px); box-shadow: 0 8px 18px rgba(74,44,29,.12); outline: none; }
+  .choice .icon { font-size: 2.6rem; display: block; margin-bottom: 6px; }
+  .choice .name { font-weight: 800; font-size: 1.15rem; color: var(--coffee); display: block; }
+  .choice .desc { font-size: .9rem; color: var(--muted); display: block; margin-top: 6px; }
+  .choice.picked { animation: pickPop .45s ease; border-color: var(--good); }
+  @keyframes pickPop { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+
+  .bracket-scroll { overflow-x: auto; padding-bottom: 6px; }
+  .bracket { display: grid; grid-template-columns: repeat(4, minmax(150px, 1fr)); gap: 0 22px; min-width: 660px; position: relative; }
+  .col { display: flex; flex-direction: column; justify-content: space-around; gap: 8px; }
+  .col-title { text-align: center; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 6px; }
+  .bm { display: flex; flex-direction: column; gap: 3px; padding: 6px 0; position: relative; }
+  .slot {
+    background: var(--paper); border: 2px solid var(--line); border-radius: 9px;
+    padding: 7px 9px; font-size: .86rem; min-height: 34px; display: flex; align-items: center; gap: 6px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .slot.empty { color: #c9b59a; border-style: dashed; }
+  .slot.win { border-color: var(--good); background: #eef8f1; font-weight: 700; }
+  .slot.lose { opacity: .45; text-decoration: line-through; }
+  .slot.live { border-color: var(--yolk); background: #fff4d6; }
+  .slot.champ { border-color: var(--yolk); background: var(--yolk-soft); font-weight: 800; font-size: 1rem; justify-content: center; min-height: 52px; }
+  .bm.current::before { content: ""; position: absolute; left: -10px; top: 6px; bottom: 6px; width: 4px; border-radius: 2px; background: var(--yolk); }
+  .bracket-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .champion-banner { text-align: center; margin: 6px 0 20px; }
+  .champion-banner .trophy { font-size: 3.4rem; display: block; animation: pickPop .6s ease; }
+  .champion-banner h3 { font-size: 1.5rem; color: var(--coffee); margin-top: 4px; }
+
+  /* Results */
+  .results-head { text-align: center; margin-bottom: 18px; }
+  .results-head h2 { font-size: 2rem; }
+  .result { display: grid; grid-template-columns: 54px 1fr; gap: 14px; margin-bottom: 16px; }
+  .rank { width: 54px; height: 54px; border-radius: 50%; background: var(--yolk); color: var(--coffee); display: grid; place-items: center; font-weight: 900; font-size: 1.5rem; box-shadow: inset 0 -4px 0 rgba(0,0,0,.12); }
+  .result:nth-child(2) .rank { background: #e7e1d6; }
+  .result:nth-child(3) .rank { background: #e8c49b; }
+  .r-name { font-size: 1.3rem; font-weight: 800; color: var(--bacon); text-decoration: none; }
+  .r-name:hover { text-decoration: underline; }
+  .r-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 6px 0 10px; font-size: .92rem; color: var(--muted); }
+  .stars { position: relative; display: inline-block; font-size: 1.1rem; line-height: 1; letter-spacing: 1px; color: #e3d5bf; }
+  .stars .fill { position: absolute; left: 0; top: 0; overflow: hidden; white-space: nowrap; color: var(--yolk); }
+  .match { font-weight: 800; color: var(--good); }
+  .r-review { line-height: 1.55; margin: 0 0 10px; }
+  .r-links a { color: var(--coffee-2); font-weight: 600; margin-right: 16px; font-size: .92rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .tag { font-size: .78rem; padding: 3px 9px; border-radius: 999px; background: var(--yolk-soft); color: var(--coffee); font-weight: 600; }
+  .weights { margin-top: 26px; }
+  .wrow { display: grid; grid-template-columns: 190px 1fr 46px; align-items: center; gap: 10px; margin: 6px 0; font-size: .92rem; }
+  .wbar { height: 14px; background: #f1e6d4; border-radius: 7px; overflow: hidden; }
+  .wbar > span { display: block; height: 100%; background: var(--bacon); border-radius: 7px; }
+  .wrow:first-of-type .wbar > span { background: var(--yolk); }
+  .note { font-size: .88rem; color: var(--muted); margin: 10px 0; }
+  .loading { text-align: center; padding: 40px 0; font-size: 1.1rem; color: var(--muted); }
+  .spinner { width: 44px; height: 44px; margin: 0 auto 14px; border: 5px solid var(--line); border-top-color: var(--bacon); border-radius: 50%; animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+
+  /* Brewing loader between screens */
+  #brew { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; background: var(--cream); }
+  #brew.on { display: grid; animation: fadeIn .2s ease; }
+  #brew .box { text-align: center; }
+  #brew svg { width: 150px; height: auto; display: block; margin: 0 auto; }
+  #brew .msg { font-family: "Rockwell", "Roboto Slab", Georgia, serif; font-weight: 800; color: var(--coffee); font-size: 1.2rem; margin-top: 8px; }
+  .drip { animation: drip 0.9s ease-in infinite; }
+  .drip.d2 { animation-delay: .45s; }
+  @keyframes drip { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(38px); opacity: 0; } }
+  .fillup { animation: fillup 1.4s ease-in-out infinite alternate; transform-origin: 50% 100%; transform-box: fill-box; }
+  @keyframes fillup { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+  .steam { animation: steam 1.6s ease-in-out infinite; opacity: 0; }
+  .steam.s2 { animation-delay: .8s; }
+  @keyframes steam { 0% { transform: translateY(6px); opacity: 0; } 40% { opacity: .6; } 100% { transform: translateY(-14px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .drip, .fillup, .steam, .spinner { animation: none; opacity: 1; } }
+
+  @media (max-width: 620px) {
+    .matchup { grid-template-columns: 1fr; }
+    .vs { justify-self: center; }
+    .wrow { grid-template-columns: 130px 1fr 40px; font-size: .84rem; }
+    .bracket { grid-template-columns: repeat(4, minmax(132px, 1fr)); gap: 0 14px; min-width: 580px; }
+    .slot { font-size: .76rem; padding: 6px 7px; }
+    .result { grid-template-columns: 1fr; }
+    .rank { width: 44px; height: 44px; font-size: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ SCREEN 1: WELCOME ============ -->
+<section id="welcome" class="screen active center" aria-labelledby="welcome-title">
+  <div class="logo-wrap" aria-hidden="true">
+    <svg viewBox="0 0 520 300" xmlns="http://www.w3.org/2000/svg">
+      <!-- sky disc -->
+      <circle cx="260" cy="170" r="128" fill="#fde9b3"/>
+      <!-- rising sun -->
+      <circle cx="350" cy="92" r="26" fill="#f6b928"/>
+      <!-- skyline -->
+      <g fill="#7a4a2e" opacity=".9">
+        <rect x="140" y="120" width="26" height="110"/>
+        <rect x="170" y="92" width="34" height="138"/>
+        <polygon points="170,92 187,70 204,92"/>
+        <rect x="208" y="128" width="24" height="102"/>
+        <rect x="236" y="70" width="30" height="160"/>
+        <rect x="248" y="54" width="6" height="18"/>
+        <rect x="270" y="110" width="28" height="120"/>
+        <rect x="302" y="86" width="36" height="144"/>
+        <rect x="342" y="132" width="24" height="98"/>
+        <rect x="368" y="104" width="22" height="126"/>
+      </g>
+      <g fill="#fde9b3" opacity=".8">
+        <rect x="176" y="104" width="6" height="8"/><rect x="190" y="104" width="6" height="8"/>
+        <rect x="176" y="122" width="6" height="8"/><rect x="190" y="140" width="6" height="8"/>
+        <rect x="242" y="84" width="6" height="8"/><rect x="254" y="84" width="6" height="8"/>
+        <rect x="242" y="104" width="6" height="8"/><rect x="254" y="124" width="6" height="8"/>
+        <rect x="308" y="100" width="6" height="8"/><rect x="324" y="100" width="6" height="8"/>
+        <rect x="308" y="120" width="6" height="8"/><rect x="324" y="140" width="6" height="8"/>
+      </g>
+      <!-- plate -->
+      <ellipse cx="300" cy="248" rx="150" ry="34" fill="#ffffff" stroke="#e7d6bd" stroke-width="4"/>
+      <ellipse cx="300" cy="246" rx="118" ry="24" fill="#fffdf7"/>
+      <!-- eggs -->
+      <path d="M232 240 q-26 -4 -20 -18 q8 -16 30 -10 q22 -8 30 8 q8 18 -18 22 q-12 4 -22 -2z" fill="#ffffff" stroke="#efe4d2" stroke-width="2"/>
+      <circle cx="244" cy="230" r="11" fill="#f6b928"/><circle cx="240" cy="226" r="3" fill="#fff6d0"/>
+      <path d="M290 246 q-24 -2 -20 -16 q6 -14 28 -10 q20 -8 30 6 q8 16 -16 20 q-12 4 -22 0z" fill="#ffffff" stroke="#efe4d2" stroke-width="2"/>
+      <circle cx="304" cy="235" r="11" fill="#f6b928"/><circle cx="300" cy="231" r="3" fill="#fff6d0"/>
+      <!-- bacon strips -->
+      <path d="M338 226 q12 -10 24 0 t24 0 t24 0" fill="none" stroke="#c8432b" stroke-width="12" stroke-linecap="round"/>
+      <path d="M338 226 q12 -10 24 0 t24 0 t24 0" fill="none" stroke="#f6d4cc" stroke-width="3" stroke-linecap="round"/>
+      <path d="M340 250 q12 -10 24 0 t24 0 t24 0" fill="none" stroke="#b5391f" stroke-width="12" stroke-linecap="round"/>
+      <path d="M340 250 q12 -10 24 0 t24 0 t24 0" fill="none" stroke="#f6d4cc" stroke-width="3" stroke-linecap="round"/>
+      <!-- coffee mug -->
+      <g>
+        <path d="M150 196 q30 -10 18 -34 q-10 -20 6 -36" fill="none" stroke="#7a4a2e" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+        <path d="M128 196 q30 -14 14 -40 q-8 -18 8 -30" fill="none" stroke="#7a4a2e" stroke-width="5" stroke-linecap="round" opacity=".4"/>
+        <path d="M150 248 q34 0 34 -20 q0 -16 -18 -16" fill="none" stroke="#c8432b" stroke-width="10"/>
+        <path d="M86 200 h80 v54 q0 22 -22 22 h-36 q-22 0 -22 -22z" fill="#c8432b"/>
+        <rect x="86" y="200" width="80" height="12" fill="#a8341f"/>
+        <ellipse cx="126" cy="201" rx="40" ry="6" fill="#4a2c1d"/>
+        <text x="126" y="252" text-anchor="middle" font-family="Georgia, serif" font-size="20" font-weight="800" fill="#fff6e5">BBC</text>
+      </g>
+    </svg>
+  </div>
+  <h1 id="welcome-title" class="title welcome-title">Breakfast Bracket<br>Challenge</h1>
+  <p class="sub welcome-tag">Pick what matters most. We'll find where to eat.</p>
+  <button class="btn" id="btn-start">Get Started</button>
+</section>
+
+<!-- ============ SCREEN 2: DISTANCE ============ -->
+<section id="distance" class="screen" aria-labelledby="distance-title">
+  <div class="card distance-card">
+    <h2 id="distance-title" class="title" style="font-size:1.8rem">How far will you go for breakfast?</h2>
+    <p class="sub">Measured from where you are now, using your phone or computer's location.</p>
+    <div class="center"><span class="miles-big"><span id="miles-label">5</span> mi</span></div>
+    <div class="miles-row">
+      <input type="range" id="miles-range" min="1" max="25" step="1" value="5" aria-label="Distance in miles">
+      <input type="number" id="miles-num" class="miles-num" min="1" max="25" step="1" value="5" aria-label="Distance in miles">
+    </div>
+    <div id="loc-status" class="status" role="status">Finding your location…</div>
+    <div class="center" style="margin-top:20px">
+      <button class="btn" id="btn-bracket">Start the Bracket</button>
+    </div>
+    <details class="settings" id="settings">
+      <summary>Restaurant data: <span id="mode-pill" class="mode-pill">Demo mode</span></summary>
+      <p class="fine">Live, nearby restaurants come from Google Places and need a Google Maps API key. Without a key the app uses sample restaurants so you can try it out.</p>
+      <label for="key-input" class="fine">Google Maps API key</label>
+      <input type="text" id="key-input" placeholder="AIza…" autocomplete="off" spellcheck="false">
+      <button class="btn secondary small" id="btn-save-key">Save key</button>
+      <button class="linkish" id="btn-clear-key">Use demo mode</button>
+      <p class="fine">The key is saved only in this browser. Restrict it to your site's address and to the Maps JavaScript and Places APIs in Google Cloud.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ============ SCREEN 3: BRACKET ============ -->
+<section id="bracket" class="screen" aria-labelledby="bracket-title">
+  <div class="bracket-head">
+    <div>
+      <div class="round-label" id="round-label">Quarterfinals · Match 1 of 7</div>
+      <h2 id="bracket-title" class="title">Which matters more to you?</h2>
+    </div>
+  </div>
+  <div id="matchup-area"></div>
+  <div class="bracket-scroll"><div class="bracket" id="bracket-grid"></div></div>
+  <div class="bracket-actions">
+    <button class="linkish" id="btn-undo">Undo last pick</button>
+    <button class="btn secondary small" id="btn-reseed">Reseed bracket</button>
+  </div>
+  <div class="center" style="margin-top:22px">
+    <button class="btn" id="btn-results" hidden>See My Choices</button>
+  </div>
+</section>
+
+<!-- ============ SCREEN 4: RESULTS ============ -->
+<section id="results" class="screen" aria-labelledby="results-title">
+  <div class="results-head">
+    <h2 id="results-title" class="title">Your Top 3 Breakfast Spots</h2>
+    <p class="sub" id="results-sub"></p>
+  </div>
+  <div id="results-list"><div class="loading"><div class="spinner"></div>Cooking up your picks…</div></div>
+  <div class="card weights">
+    <h3 class="title" style="font-size:1.2rem;margin-bottom:8px">What your bracket said matters</h3>
+    <div id="weights-chart"></div>
+  </div>
+  <p class="note center" id="data-note"></p>
+  <div class="center" style="margin-top:18px">
+    <button class="btn" id="btn-again">Play Again</button>
+  </div>
+</section>
+
+
+<!-- ============ BREWING LOADER ============ -->
+<div id="brew" role="status" aria-live="polite" aria-hidden="true">
+  <div class="box">
+    <svg viewBox="0 0 160 170" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- brewer -->
+      <rect x="40" y="8" width="80" height="22" rx="6" fill="#7a4a2e"/>
+      <path d="M50 30 h60 l-18 22 h-24z" fill="#4a2c1d"/>
+      <circle cx="104" cy="19" r="4" fill="#f6b928"/>
+      <!-- drips -->
+      <ellipse class="drip" cx="80" cy="58" rx="3" ry="4.5" fill="#4a2c1d"/>
+      <ellipse class="drip d2" cx="80" cy="58" rx="3" ry="4.5" fill="#4a2c1d"/>
+      <!-- steam -->
+      <path class="steam" d="M66 92 q-6 -8 0 -14 q6 -6 0 -12" fill="none" stroke="#7a4a2e" stroke-width="3" stroke-linecap="round"/>
+      <path class="steam s2" d="M96 92 q-6 -8 0 -14 q6 -6 0 -12" fill="none" stroke="#7a4a2e" stroke-width="3" stroke-linecap="round"/>
+      <!-- mug (matches the logo) -->
+      <path d="M112 112 q26 0 26 18 q0 16 -22 16" fill="none" stroke="#c8432b" stroke-width="9"/>
+      <path d="M40 98 h80 v46 q0 18 -18 18 h-44 q-18 0 -18 -18z" fill="#c8432b"/>
+      <clipPath id="mugclip"><rect x="46" y="100" width="68" height="16"/></clipPath>
+      <rect class="fillup" x="46" y="100" width="68" height="16" fill="#4a2c1d" clip-path="url(#mugclip)"/>
+      <text x="80" y="146" text-anchor="middle" font-family="Georgia, serif" font-size="18" font-weight="800" fill="#fff6e5">BBC</text>
+    </svg>
+    <div class="msg" id="brew-msg">Brewing…</div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   SETTINGS — edit these
+   ===================================================================== */
+// Paste a Google Maps API key here to use live restaurants for everyone who
+// opens this page. Leave it empty to use the key saved in the browser (from the
+// settings panel) or demo mode. Restrict the key by website address in Google Cloud.
+const GOOGLE_MAPS_API_KEY = "";
+
+const MAX_MILES = 25;
+
+// Large chains to leave out. Matched without case, spaces or punctuation.
+const CHAIN_BLOCKLIST = [
+  "Starbucks", "Waffle House", "IHOP", "Denny's", "Dunkin", "Dunkin' Donuts", "Panera", "Panera Bread",
+  "McDonald's", "Burger King", "Wendy's", "Taco Bell", "Chick-fil-A", "Sonic Drive-In", "Jack in the Box",
+  "Hardee's", "Carl's Jr", "Whataburger", "Bojangles", "Krispy Kreme", "Tim Hortons", "Peet's Coffee",
+  "Dutch Bros", "Caribou Coffee", "The Coffee Bean & Tea Leaf", "Biggby Coffee", "Scooter's Coffee",
+  "Cracker Barrel", "Bob Evans", "Perkins", "Village Inn", "Huddle House", "First Watch",
+  "Another Broken Egg", "Snooze", "Snooze an A.M. Eatery", "Black Bear Diner", "Original Pancake House",
+  "The Original Pancake House", "Le Pain Quotidien", "Bruegger's", "Einstein Bros", "Einstein Bros. Bagels",
+  "Biscuitville", "Shari's", "Eggs Up Grill", "Broken Yolk Cafe", "The Broken Yolk Cafe", "Keke's Breakfast Cafe",
+  "Over Easy", "Egg Harbor Cafe", "Wildberry Pancakes", "Le Peep", "Silver Diner", "Friendly's",
+  "Corner Bakery", "Corner Bakery Cafe", "Au Bon Pain", "Pret A Manger", "Paris Baguette", "Tous les Jours",
+  "Shipley Do-Nuts", "Tropical Smoothie Cafe", "Smoothie King", "Jamba", "Jersey Mike's", "Subway",
+  "Tim Horton's", "Costa Coffee", "Applebee's", "Golden Corral", "Waffle Shop", "Metro Diner", "Mimi's Cafe"
+];
+
+/* =====================================================================
+   THE 8 BRACKET FEATURES
+   ===================================================================== */
+const FEATURES = [
+  { id: "coffee",  name: "Great Coffee Drinks",   icon: "☕", desc: "Lattes, cold brew, a real espresso bar",
+    kw: ["latte", "espresso", "cold brew", "cappuccino", "coffee", "barista", "pour over", "mocha", "cortado", "chai"] },
+  { id: "healthy", name: "Healthy and Fresh",     icon: "🥑", desc: "Avocado toast, acai bowls, veggie options",
+    kw: ["healthy", "fresh", "avocado", "acai", "smoothie", "gluten", "vegan", "vegetarian", "salad", "grain bowl", "organic", "oatmeal", "fruit"] },
+  { id: "hearty",  name: "Hearty Classic Plates", icon: "🍳", desc: "Big plates of eggs, bacon, hash browns, biscuits and gravy",
+    kw: ["portion", "huge", "hearty", "hash brown", "biscuits and gravy", "biscuit", "skillet", "bacon", "sausage", "omelet", "omelette", "country fried", "corned beef"] },
+  { id: "boozy",   name: "Boozy Brunch",          icon: "🥂", desc: "Mimosas, bloody marys, brunch cocktails",
+    kw: ["mimosa", "bloody mary", "cocktail", "bellini", "bar", "drinks", "bottomless", "espresso martini", "beer", "wine"] },
+  { id: "sweet",   name: "Sweet Treats",          icon: "🥞", desc: "French toast, stacked pancakes, cinnamon rolls, pastries",
+    kw: ["french toast", "pancake", "waffle", "cinnamon roll", "pastry", "pastries", "donut", "doughnut", "croissant", "muffin", "scone", "crepe"] },
+  { id: "quick",   name: "Quick and Close",       icon: "🏃", desc: "In and out, near where you are",
+    kw: ["quick", "fast", "no wait", "grab and go", "to go", "efficient", "convenient"] },
+  { id: "cozy",    name: "Cozy Vibes and Patio",  icon: "🪴", desc: "Atmosphere worth lingering in",
+    kw: ["cozy", "charming", "cute", "patio", "atmosphere", "ambiance", "vibe", "decor", "relaxing", "outdoor"] },
+  { id: "legend",  name: "Local Legend",          icon: "🏆", desc: "The place everyone raves about",
+    kw: ["best", "institution", "favorite", "must", "legendary", "amazing", "worth the wait", "gem"] }
+];
+const F = Object.fromEntries(FEATURES.map(f => [f.id, f]));
+
+// Default seeding pairs opposites: 1v2, 3v4, 5v6, 7v8.
+const DEFAULT_SEEDS = ["coffee", "boozy", "healthy", "hearty", "sweet", "legend", "quick", "cozy"];
+
+// Points by how far a feature went. Champion carries about a third of the weight.
+const POINTS = { champion: 8, runnerUp: 5, semifinal: 3, quarterfinal: 1 };
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+const state = {
+  seeds: DEFAULT_SEEDS.slice(),
+  picks: [],          // winners by match index 0..6
+  miles: 5,
+  coords: null,       // {lat, lng}
+  locError: null,
+  placesPromise: null,
+  placesKey: null,    // "lat,lng,miles,mode" the promise was made for
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+
+const BREW_LINES = ["Brewing…", "Cracking eggs…", "Sizzling the bacon…", "Pouring a fresh cup…"];
+let brewN = 0;
+function brewTo(id, ms = 1100, then) {
+  const el = $("brew");
+  $("brew-msg").textContent = BREW_LINES[brewN++ % BREW_LINES.length];
+  el.classList.add("on"); el.setAttribute("aria-hidden", "false");
+  setTimeout(() => {
+    show(id);
+    if (then) then();
+    el.classList.remove("on"); el.setAttribute("aria-hidden", "true");
+  }, ms);
+}
+
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+function apiKey() {
+  return (GOOGLE_MAPS_API_KEY || store.get("bbc_google_key") || "").trim();
+}
+function isLive() { return !!apiKey(); }
+
+/* =====================================================================
+   SCREEN 2: DISTANCE + LOCATION
+   ===================================================================== */
+function setMiles(v) {
+  v = Math.max(1, Math.min(MAX_MILES, Math.round(Number(v) || 1)));
+  state.miles = v;
+  $("miles-range").value = v;
+  $("miles-num").value = v;
+  $("miles-label").textContent = v;
+}
+
+function setStatus(text, kind) {
+  const el = $("loc-status");
+  el.className = "status" + (kind ? " " + kind : "");
+  el.innerHTML = text;
+}
+
+function refreshModePill() {
+  const pill = $("mode-pill");
+  pill.textContent = isLive() ? "Live (Google Places)" : "Demo mode";
+  pill.classList.toggle("live", isLive());
+  $("key-input").value = GOOGLE_MAPS_API_KEY ? "(set in the file)" : (store.get("bbc_google_key") || "");
+  $("key-input").disabled = !!GOOGLE_MAPS_API_KEY;
+}
+
+function locate() {
+  if (!("geolocation" in navigator)) {
+    state.locError = "This browser can't share your location.";
+    setStatus(state.locError + (isLive() ? "" : " Demo mode will still work."), "err");
+    return;
+  }
+  setStatus("Finding your location… (allow location access if your browser asks)");
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      state.coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      state.locError = null;
+      setStatus("📍 Location found. Searching within " + state.miles + " miles.", "ok");
+      prefetchPlaces();
+    },
+    err => {
+      state.locError = err.code === 1 ? "Location permission was blocked." : "Couldn't get your location.";
+      const extra = isLive()
+        ? " Live results need your location. <button class='linkish' onclick='locate()'>Try again</button>"
+        : " Demo mode will use a sample neighborhood. <button class='linkish' onclick='locate()'>Try again</button>";
+      setStatus(state.locError + extra, "err");
+    },
+    { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 }
+  );
+}
+
+/* =====================================================================
+   SCREEN 3: BRACKET
+   ===================================================================== */
+const ROUND_NAMES = ["Quarterfinals", "Quarterfinals", "Quarterfinals", "Quarterfinals", "Semifinals", "Semifinals", "Final"];
+
+function matchPair(i) {
+  const s = state.seeds, p = state.picks;
+  if (i < 4) return [s[2 * i], s[2 * i + 1]];
+  if (i === 4) return [p[0], p[1]];
+  if (i === 5) return [p[2], p[3]];
+  return [p[4], p[5]];
+}
+
+function pairKey(seeds) {
+  const pairs = [];
+  for (let i = 0; i < 8; i += 2) pairs.push([seeds[i], seeds[i + 1]].sort().join("+"));
+  return pairs.sort().join("|");
+}
+
+function reseed() {
+  const before = pairKey(state.seeds);
+  let next;
+  do {
+    next = state.seeds.slice();
+    for (let i = next.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [next[i], next[j]] = [next[j], next[i]];
+    }
+  } while (pairKey(next) === before);
+  state.seeds = next;
+  state.picks = [];
+  renderBracket();
+}
+
+function pick(winner) {
+  const i = state.picks.length;
+  if (i >= 7) return;
+  state.picks.push(winner);
+  const btn = document.querySelector(`.choice[data-id="${winner}"]`);
+  if (btn) {
+    btn.classList.add("picked");
+    document.querySelectorAll(".choice").forEach(b => b.disabled = true);
+    setTimeout(renderBracket, 260);
+  } else {
+    renderBracket();
+  }
+}
+
+function slotHTML(id, cls) {
+  if (!id) return `<div class="slot empty">—</div>`;
+  const f = F[id];
+  return `<div class="slot ${cls || ""}" title="${esc(f.name)}"><span>${f.icon}</span><span>${esc(f.name)}</span></div>`;
+}
+
+function renderBracket() {
+  const n = state.picks.length;
+  const done = n >= 7;
+
+  // Current matchup
+  const area = $("matchup-area");
+  if (!done) {
+    const [a, b] = matchPair(n);
+    $("round-label").textContent = `${ROUND_NAMES[n]} · Match ${n + 1} of 7`;
+    $("bracket-title").textContent = "Which matters more to you?";
+    area.innerHTML = `<div class="matchup">
+        ${choiceHTML(a)}<div class="vs">vs</div>${choiceHTML(b)}
+      </div>`;
+    area.querySelectorAll(".choice").forEach(b => b.addEventListener("click", () => pick(b.dataset.id)));
+  } else {
+    const champ = F[state.picks[6]];
+    $("round-label").textContent = "Bracket complete";
+    $("bracket-title").textContent = "We have a champion!";
+    area.innerHTML = `<div class="champion-banner"><span class="trophy">🏆</span>
+      <h3>${champ.icon} ${esc(champ.name)}</h3><p class="sub">matters most to you this morning.</p></div>`;
+  }
+
+  // Full bracket grid
+  const cols = [];
+  const matchBlock = (i) => {
+    const [a, b] = matchPair(i);
+    const w = state.picks[i];
+    const cls = id => !w ? (i === n ? "live" : "") : (id === w ? "win" : "lose");
+    return `<div class="bm ${i === n ? "current" : ""}">${slotHTML(a, a ? cls(a) : "")}${slotHTML(b, b ? cls(b) : "")}</div>`;
+  };
+  cols.push(`<div><div class="col-title">Quarterfinals</div><div class="col">${[0,1,2,3].map(matchBlock).join("")}</div></div>`);
+  cols.push(`<div style="display:flex;flex-direction:column"><div class="col-title">Semifinals</div><div class="col" style="flex:1">${[4,5].map(matchBlock).join("")}</div></div>`);
+  cols.push(`<div style="display:flex;flex-direction:column"><div class="col-title">Final</div><div class="col" style="flex:1">${matchBlock(6)}</div></div>`);
+  cols.push(`<div style="display:flex;flex-direction:column"><div class="col-title">Champion</div><div class="col" style="flex:1">${
+    done ? `<div class="slot champ">🏆 ${esc(F[state.picks[6]].name)}</div>` : `<div class="slot empty champ" style="background:var(--paper)">?</div>`
+  }</div></div>`);
+  $("bracket-grid").innerHTML = cols.join("");
+
+  $("btn-undo").disabled = n === 0;
+  $("btn-results").hidden = !done;
+}
+
+function choiceHTML(id) {
+  const f = F[id];
+  return `<button class="choice" data-id="${id}"><span class="icon">${f.icon}</span>
+    <span class="name">${esc(f.name)}</span><span class="desc">${esc(f.desc)}</span></button>`;
+}
+
+/* =====================================================================
+   WEIGHTS FROM THE BRACKET
+   ===================================================================== */
+function computeWeights() {
+  const p = state.picks;
+  const pts = Object.fromEntries(FEATURES.map(f => [f.id, POINTS.quarterfinal]));
+  [4, 5].forEach(i => matchPair(i).forEach(id => pts[id] = POINTS.semifinal));
+  matchPair(6).forEach(id => pts[id] = POINTS.runnerUp);
+  pts[p[6]] = POINTS.champion;
+  const total = Object.values(pts).reduce((a, b) => a + b, 0);
+  const w = {};
+  for (const k in pts) w[k] = pts[k] / total;
+  const order = Object.keys(w).sort((a, b) => w[b] - w[a] || FEATURES.findIndex(f => f.id === a) - FEATURES.findIndex(f => f.id === b));
+  return { w, order, champion: p[6], runnerUp: matchPair(6).find(id => id !== p[6]) };
+}
+
+/* =====================================================================
+   RESTAURANT DATA: GOOGLE PLACES (live) OR DEMO
+   ===================================================================== */
+const MI_TO_M = 1609.344;
+
+function haversineMiles(a, b) {
+  const R = 3958.8, toR = d => d * Math.PI / 180;
+  const dLat = toR(b.lat - a.lat), dLng = toR(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toR(a.lat)) * Math.cos(toR(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+let mapsLoading = null;
+function loadMaps(key) {
+  if (window.google?.maps?.importLibrary) return Promise.resolve();
+  if (mapsLoading) return mapsLoading;
+  mapsLoading = new Promise((resolve, reject) => {
+    window.__bbcMapsReady = () => resolve();
+    window.gm_authFailure = () => reject(new Error("Google rejected the API key. Check that it's valid and allowed for this website."));
+    const s = document.createElement("script");
+    s.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(key) + "&v=weekly&loading=async&callback=__bbcMapsReady";
+    s.async = true;
+    s.onerror = () => reject(new Error("Couldn't load Google Maps. Check your internet connection."));
+    document.head.appendChild(s);
+  });
+  mapsLoading.catch(() => { mapsLoading = null; });
+  return mapsLoading;
+}
+
+const CORE_FIELDS = ["id", "displayName", "formattedAddress", "location", "rating", "userRatingCount", "priceLevel",
+  "websiteURI", "googleMapsURI", "types", "primaryType", "businessStatus", "servesBreakfast", "servesBrunch",
+  "servesBeer", "servesWine", "servesVegetarianFood", "hasOutdoorSeating", "hasTakeout", "reviews"];
+const EXTRA_FIELDS = ["servesCoffee", "servesCocktails", "servesDessert"];
+
+async function searchNearbyLive(center, miles) {
+  await loadMaps(apiKey());
+  const { Place, SearchNearbyRankPreference } = await google.maps.importLibrary("places");
+  const radius = Math.min(miles * MI_TO_M, 50000);
+  const base = {
+    locationRestriction: { center, radius },
+    includedTypes: ["breakfast_restaurant", "brunch_restaurant", "cafe", "diner", "coffee_shop", "bakery"],
+    maxResultCount: 20,
+  };
+  async function run(rank) {
+    const req = { ...base, rankPreference: rank };
+    try {
+      return (await Place.searchNearby({ ...req, fields: CORE_FIELDS.concat(EXTRA_FIELDS) })).places;
+    } catch (e) {
+      // Some optional fields may not exist in every Maps version; retry with the core set.
+      return (await Place.searchNearby({ ...req, fields: CORE_FIELDS })).places;
+    }
+  }
+  const first = await run(SearchNearbyRankPreference.POPULARITY);
+  let all = first;
+  const independents = filterChains(first.map(normalizeGoogle)).kept.length;
+  if (independents < 8) {
+    const second = await run(SearchNearbyRankPreference.DISTANCE);
+    all = first.concat(second);
+  }
+  const seen = new Set();
+  return all.filter(p => !seen.has(p.id) && seen.add(p.id)).map(normalizeGoogle);
+}
+
+function priceToNum(p) {
+  if (p == null) return null;
+  if (typeof p === "number") return p;
+  const m = { FREE: 0, INEXPENSIVE: 1, MODERATE: 2, EXPENSIVE: 3, VERY_EXPENSIVE: 4 };
+  const k = String(p).toUpperCase().replace("PRICE_LEVEL_", "");
+  return k in m ? m[k] : null;
+}
+
+function normalizeGoogle(p) {
+  const loc = p.location;
+  const reviews = (p.reviews || []).map(r => ({
+    text: typeof r.text === "string" ? r.text : (r.text?.text || ""),
+    author: r.authorAttribution?.displayName || "a Google reviewer",
+    rating: r.rating
+  })).filter(r => r.text);
+  return {
+    id: p.id,
+    name: typeof p.displayName === "string" ? p.displayName : (p.displayName?.text || "Unnamed"),
+    address: p.formattedAddress || "",
+    lat: typeof loc?.lat === "function" ? loc.lat() : loc?.lat,
+    lng: typeof loc?.lng === "function" ? loc.lng() : loc?.lng,
+    rating: p.rating ?? null,
+    count: p.userRatingCount ?? 0,
+    price: priceToNum(p.priceLevel),
+    website: p.websiteURI || p.websiteUri || "",
+    mapsUrl: p.googleMapsURI || p.googleMapsUri || "",
+    types: p.types || [],
+    status: p.businessStatus || "OPERATIONAL",
+    flags: {
+      breakfast: !!p.servesBreakfast, brunch: !!p.servesBrunch, coffee: !!p.servesCoffee,
+      cocktails: !!p.servesCocktails, beer: !!p.servesBeer, wine: !!p.servesWine,
+      veg: !!p.servesVegetarianFood, outdoor: !!p.hasOutdoorSeating, takeout: !!p.hasTakeout,
+      dessert: !!p.servesDessert
+    },
+    reviews
+  };
+}
+
+/* Demo restaurants: fictional places placed around the user (or a sample spot). */
+const DEMO_CENTER = { lat: 39.7392, lng: -104.9903 };
+const DEMO_PLACES = [
+  { name: "Juniper Cafe & Roastery", dx: 0.6, dy: 0.4, rating: 4.7, count: 812, price: 2, types: ["cafe", "coffee_shop"],
+    flags: { coffee: 1, breakfast: 1, veg: 1, outdoor: 1, takeout: 1 },
+    reviews: ["The cortado here is the best espresso drink in town, and the baristas really know their pour over.", "Avocado toast on house sourdough was fresh and bright. Cozy little patio too."] },
+  { name: "The Rusty Skillet Diner", dx: -1.1, dy: 0.9, rating: 4.5, count: 1640, price: 1, types: ["diner", "breakfast_restaurant"],
+    flags: { breakfast: 1, coffee: 1, takeout: 1 },
+    reviews: ["Huge portions. The biscuits and gravy could feed two people and the hash browns are perfectly crispy.", "A real neighborhood institution, worth the wait on Sundays."] },
+  { name: "Marigold Brunch House", dx: 1.8, dy: -0.7, rating: 4.6, count: 1032, price: 3, types: ["brunch_restaurant"],
+    flags: { brunch: 1, cocktails: 1, wine: 1, beer: 1, outdoor: 1, coffee: 1 },
+    reviews: ["Bottomless mimosas and a killer bloody mary bar. Great vibe on the patio.", "Charming spot with beautiful decor, the brioche French toast was a highlight."] },
+  { name: "Sugar Bee Bakeshop", dx: -0.4, dy: -1.3, rating: 4.8, count: 590, price: 1, types: ["bakery", "cafe"],
+    flags: { coffee: 1, breakfast: 1, takeout: 1, dessert: 1 },
+    reviews: ["The cinnamon rolls are enormous and gooey, and every pastry in the case is a gem.", "Grab and go croissants and a latte, quick and friendly."] },
+  { name: "Greenhouse Kitchen", dx: 2.6, dy: 1.9, rating: 4.4, count: 488, price: 2, types: ["breakfast_restaurant", "cafe"],
+    flags: { breakfast: 1, veg: 1, coffee: 1, outdoor: 1 },
+    reviews: ["So many healthy options: acai bowls, grain bowls, gluten free pancakes, fresh smoothies.", "Vegan friendly and everything tastes fresh and organic."] },
+  { name: "Two Sisters Pancake Parlor", dx: -2.9, dy: -1.6, rating: 4.3, count: 920, price: 1, types: ["breakfast_restaurant"],
+    flags: { breakfast: 1, coffee: 1, takeout: 1 },
+    reviews: ["Stacked pancakes the size of hubcaps and a waffle with real whipped cream.", "Classic breakfast plates, bacon cooked just right, friendly service."] },
+  { name: "Night Owl & Lark", dx: 3.9, dy: -2.8, rating: 4.5, count: 704, price: 3, types: ["brunch_restaurant", "bar"],
+    flags: { brunch: 1, cocktails: 1, beer: 1, wine: 1, coffee: 1 },
+    reviews: ["Their espresso martini at brunch is legendary, and the chilaquiles are amazing.", "Cool atmosphere and a long cocktail list, perfect for a lazy weekend brunch."] },
+  { name: "Cornerstone Coffee Co.", dx: 0.2, dy: -0.3, rating: 4.2, count: 315, price: 1, types: ["coffee_shop"],
+    flags: { coffee: 1, takeout: 1 },
+    reviews: ["Quick, convenient, no wait in the morning and the cold brew is strong.", "Fast efficient baristas, great for a to go breakfast sandwich."] },
+  { name: "Hearth & Hen", dx: -4.7, dy: 3.1, rating: 4.6, count: 1210, price: 2, types: ["breakfast_restaurant"],
+    flags: { breakfast: 1, brunch: 1, coffee: 1, outdoor: 1, wine: 1 },
+    reviews: ["Farm eggs, thick-cut bacon and a skillet that is pure comfort. Cozy fireplace inside.", "Best breakfast in the area, hands down. A local favorite."] },
+  { name: "Little Saigon Morning Bowl", dx: 5.6, dy: 0.8, rating: 4.4, count: 402, price: 1, types: ["breakfast_restaurant"],
+    flags: { breakfast: 1, veg: 1, takeout: 1, coffee: 1 },
+    reviews: ["Fresh pho for breakfast and Vietnamese iced coffee that is incredible.", "Healthy, fresh and fast. A hidden gem."] },
+  { name: "Starbucks", dx: 0.3, dy: 0.1, rating: 4.1, count: 380, price: 2, types: ["coffee_shop"], flags: { coffee: 1, takeout: 1 }, reviews: ["Standard latte."] },
+  { name: "Waffle House", dx: -0.9, dy: -0.4, rating: 4.0, count: 1500, price: 1, types: ["diner"], flags: { breakfast: 1, takeout: 1 }, reviews: ["Hash browns scattered and smothered."] },
+  { name: "Bagel Barn", dx: 1.4, dy: 2.2, rating: 4.2, count: 210, price: 1, types: ["bakery"], flags: { takeout: 1 }, reviews: ["Good bagels."] },
+  { name: "Bagel Barn", dx: -3.4, dy: 2.6, rating: 4.1, count: 190, price: 1, types: ["bakery"], flags: { takeout: 1 }, reviews: ["Good bagels, fast."] },
+  { name: "Sunny Side Shack", dx: 7.8, dy: -5.2, rating: 4.7, count: 860, price: 2, types: ["breakfast_restaurant"],
+    flags: { breakfast: 1, brunch: 1, cocktails: 1, outdoor: 1, coffee: 1 },
+    reviews: ["Worth the drive for the huevos rancheros and a mimosa on the sunny patio.", "Charming, relaxing vibe and amazing French toast."] },
+  { name: "Tiny Toast Cafe", dx: -0.5, dy: 1.6, rating: 3.3, count: 95, price: 1, types: ["cafe"], flags: { coffee: 1 }, reviews: ["Slow service and cold eggs."] }
+];
+
+function demoPlaces(center) {
+  const latPerMi = 1 / 69.0, lngPerMi = 1 / (69.172 * Math.cos(center.lat * Math.PI / 180));
+  return DEMO_PLACES.map((d, i) => ({
+    id: "demo-" + i,
+    name: d.name,
+    address: "Sample address, Demo City",
+    lat: center.lat + d.dy * latPerMi,
+    lng: center.lng + d.dx * lngPerMi,
+    rating: d.rating, count: d.count, price: d.price,
+    website: "", mapsUrl: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(d.name),
+    types: d.types, status: "OPERATIONAL",
+    flags: Object.fromEntries(Object.entries(d.flags).map(([k, v]) => [k, !!v])),
+    reviews: d.reviews.map(t => ({ text: t, author: "a sample reviewer" }))
+  }));
+}
+
+/* Fetch once per location + distance, started from the distance screen. */
+function placesKeyNow() {
+  const c = state.coords || DEMO_CENTER;
+  return [c.lat.toFixed(3), c.lng.toFixed(3), state.miles, isLive() ? "live" : "demo"].join(",");
+}
+function prefetchPlaces() {
+  if (isLive() && !state.coords) return null;
+  const key = placesKeyNow();
+  if (state.placesPromise && state.placesKey === key) return state.placesPromise;
+  state.placesKey = key;
+  const center = state.coords || DEMO_CENTER;
+  state.placesPromise = isLive()
+    ? searchNearbyLive(center, state.miles)
+    : Promise.resolve(demoPlaces(center));
+  state.placesPromise.catch(() => {});
+  return state.placesPromise;
+}
+
+/* =====================================================================
+   CHAINS
+   ===================================================================== */
+const norm = s => String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/&/g, "and").replace(/[^a-z0-9]/g, "");
+const CHAIN_KEYS = [...new Set(CHAIN_BLOCKLIST.map(norm))].filter(k => k.length >= 4);
+
+function filterChains(places) {
+  const counts = {};
+  places.forEach(p => { const k = norm(p.name); counts[k] = (counts[k] || 0) + 1; });
+  const kept = [], dropped = [];
+  for (const p of places) {
+    const k = norm(p.name);
+    const listed = CHAIN_KEYS.some(c => k === c || k.startsWith(c));
+    if (listed || counts[k] >= 2) dropped.push(p); else kept.push(p);
+  }
+  return { kept, dropped };
+}
+
+/* =====================================================================
+   SCORING
+   ===================================================================== */
+const clamp01 = x => Math.max(0, Math.min(1, x));
+
+function reviewBlob(p) { return p.reviews.map(r => r.text).join(" ").toLowerCase(); }
+
+function kwScore(blob, kws) {
+  let hits = 0;
+  for (const k of kws) if (blob.includes(k)) hits++;
+  return clamp01(hits / 3);
+}
+
+function featureScores(p, maxMiles) {
+  const t = new Set(p.types), f = p.flags, blob = reviewBlob(p);
+  const has = (...ts) => ts.some(x => t.has(x));
+  const s = {};
+  s.coffee  = clamp01((f.coffee ? 0.35 : 0) + (has("cafe", "coffee_shop") ? 0.3 : 0) + 0.5 * kwScore(blob, F.coffee.kw));
+  s.healthy = clamp01((f.veg ? 0.4 : 0) + 0.7 * kwScore(blob, F.healthy.kw));
+  s.hearty  = clamp01((has("diner", "breakfast_restaurant") ? 0.4 : 0) + 0.7 * kwScore(blob, F.hearty.kw));
+  s.boozy   = clamp01((f.cocktails ? 0.35 : 0) + ((f.beer || f.wine) ? 0.2 : 0) + (f.brunch ? 0.15 : 0) + (has("bar") ? 0.1 : 0) + 0.5 * kwScore(blob, F.boozy.kw));
+  s.sweet   = clamp01((has("bakery") ? 0.4 : 0) + (f.dessert ? 0.1 : 0) + 0.7 * kwScore(blob, F.sweet.kw));
+  s.quick   = clamp01(0.8 * (1 - p.miles / Math.max(maxMiles, 1)) + (f.takeout ? 0.2 : 0));
+  s.cozy    = clamp01((f.outdoor ? 0.4 : 0) + 0.7 * kwScore(blob, F.cozy.kw));
+  const r = p.rating ?? 0;
+  s.legend  = clamp01(0.65 * clamp01((r - 3.5) / 1.5) + 0.35 * clamp01(Math.log10(Math.max(p.count, 1)) / 3.3));
+  return s;
+}
+
+function rankPlaces(rawPlaces, center, miles, weights) {
+  const notes = [];
+  let places = rawPlaces
+    .filter(p => p.status === "OPERATIONAL" && p.lat != null)
+    .map(p => ({ ...p, miles: haversineMiles(center, { lat: p.lat, lng: p.lng }) }))
+    .filter(p => p.miles <= miles + 0.05);
+
+  const chains = filterChains(places);
+  places = chains.kept;
+  if (chains.dropped.length) notes.push(`Left out ${chains.dropped.length} chain location${chains.dropped.length > 1 ? "s" : ""}.`);
+
+  let good = places.filter(p => (p.rating ?? 0) >= 3.5 && p.count >= 15);
+  if (good.length < 3 && places.length > good.length) {
+    good = places.slice();
+    notes.push("Few highly rated spots were in range, so lower-rated places were included.");
+  }
+
+  const scored = good.map(p => {
+    const s = featureScores(p, miles);
+    let total = 0;
+    for (const k in weights.w) total += weights.w[k] * s[k];
+    return { ...p, scores: s, match: Math.round(100 * total) };
+  });
+  scored.sort((a, b) => b.match - a.match || (b.rating ?? 0) - (a.rating ?? 0));
+  return { top: scored.slice(0, 3), notes, considered: scored.length };
+}
+
+/* =====================================================================
+   THE 100-WORD REVIEW WRITER
+   ===================================================================== */
+function hashStr(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
+const pickV = (arr, seed) => arr[seed % arr.length];
+const words = s => s.trim().split(/\s+/).filter(Boolean);
+const priceWords = ["free", "inexpensive", "moderately priced", "on the pricier side", "a splurge"];
+
+const FIT_LINES = {
+  coffee:  ["serves the kind of coffee worth getting up for, with espresso drinks reviewers single out by name",
+            "takes its coffee seriously, and reviewers keep coming back to the espresso bar"],
+  healthy: ["leans fresh and lighter, with veggie-friendly plates that reviewers call out",
+            "is a good match for a healthy start, with fresh options and vegetarian choices"],
+  hearty:  ["delivers the big, classic breakfast plates you voted for",
+            "is built for a hearty morning, with generous classic plates that reviewers rave about"],
+  boozy:   ["turns breakfast into a proper brunch, with drinks on the menu",
+            "brings the brunch cocktails, which is exactly what your bracket asked for"],
+  sweet:   ["is a sweet-tooth stop, with the pancakes, French toast and pastries people come for",
+            "satisfies a sweet tooth, with baked goods and griddle favorites reviewers love"],
+  quick:   ["is close by and easy, so breakfast doesn't eat up your whole morning",
+            "keeps things quick and close, which your bracket put at the top"],
+  cozy:    ["has the atmosphere to linger in, which your bracket said matters",
+            "is the kind of cozy spot you can settle into with a second cup"],
+  legend:  ["is a true local favorite, with a rating and review count that back it up",
+            "is the place locals rave about, and the numbers agree"]
+};
+
+function bestQuote(p, featureIds) {
+  for (const fid of featureIds) {
+    for (const r of p.reviews) {
+      const sentences = r.text.replace(/\s+/g, " ").split(/(?<=[.!?])\s+/);
+      for (const s of sentences) {
+        const low = s.toLowerCase();
+        if (F[fid].kw.some(k => low.includes(k))) {
+          let w = words(s);
+          if (w.length < 5) continue;
+          if (w.length > 22) w = w.slice(0, 22).concat("…");
+          return { text: w.join(" ").replace(/^["“]|["”]$/g, ""), author: r.author };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function writeReview(p, weights, rankIdx) {
+  const seed = hashStr(p.name) + rankIdx;
+  const champ = F[weights.champion], runner = F[weights.runnerUp];
+  const s = p.scores;
+  const parts = [];
+
+  // 1. Why it fits the champion (honest about how well it fits)
+  if (s[champ.id] >= 0.5) {
+    parts.push(pickV([
+      `Your bracket crowned ${champ.name}, and ${p.name} ${pickV(FIT_LINES[champ.id], seed)}.`,
+      `${champ.name} won your bracket, and ${p.name} ${pickV(FIT_LINES[champ.id], seed + 1)}.`
+    ], seed));
+  } else {
+    parts.push(`${champ.name} won your bracket. ${p.name} is not the strongest pick for that alone, but it is the best all-around match for everything you ranked.`);
+  }
+
+  // 2. Runner-up
+  parts.push(s[runner.id] >= 0.5
+    ? `It also fits your runner-up, ${runner.name.toLowerCase()}: it ${pickV(FIT_LINES[runner.id], seed)}.`
+    : `Your runner-up, ${runner.name.toLowerCase()}, is not its strongest suit, but its other strengths carry it.`);
+
+  // 3. Evidence
+  const amen = [];
+  if (p.flags.outdoor) amen.push("outdoor seating");
+  if (p.flags.cocktails) amen.push("cocktails");
+  else if (p.flags.beer || p.flags.wine) amen.push("beer and wine");
+  if (p.flags.veg) amen.push("vegetarian options");
+  if (p.flags.takeout) amen.push("takeout");
+  const ev = [];
+  if (p.rating) ev.push(`holds ${p.rating.toFixed(1)} stars from ${p.count.toLocaleString()} Google reviews`);
+  ev.push(`sits ${p.miles < 0.95 ? "less than a mile" : p.miles.toFixed(1) + " miles"} from you`);
+  if (p.price != null) ev.push(`is ${priceWords[p.price] || "fairly priced"}`);
+  parts.push(`It ${ev.length > 1 ? ev.slice(0, -1).join(", ") + ", and " + ev.at(-1) : ev[0]}.`);
+  if (amen.length) parts.push(`Expect ${amen.length > 1 ? amen.slice(0, -1).join(", ") + " and " + amen.at(-1) : amen[0]}.`);
+
+  // 4. In their words
+  const q = bestQuote(p, weights.order.slice(0, 4));
+  if (q) parts.push(isLive() ? `As Google reviewer ${q.author} put it: “${q.text}”` : `As one reviewer put it: “${q.text}”`);
+
+  // 5. The tradeoff
+  const runnerWeak = s[runner.id] < 0.5;
+  const weak = weights.order.slice(0, 4).filter(id => id !== champ.id && id !== runner.id).sort((a, b) => s[a] - s[b])[0];
+  if (weak && s[weak] < 0.35) {
+    parts.push(pickV([
+      `The tradeoff: it is lighter on ${F[weak].name.toLowerCase()}, which you ranked fairly high.`,
+      `One honest catch: ${F[weak].name.toLowerCase()} is not its strength.`
+    ], seed));
+  } else if (p.miles > Math.max(2, state.miles * 0.6)) {
+    parts.push(`The tradeoff is the drive, a bit farther than some of your other options.`);
+  } else if (!runnerWeak && s[champ.id] >= 0.5) {
+    parts.push(`There is no real weak spot against your bracket, which is why it ranks so high.`);
+  }
+
+  // Pad toward ~100 words with extra true sentences, then trim if long.
+  const pads = [
+    `Overall it matched ${p.match}% of what your bracket asked for.`,
+    `On your third pick, ${F[weights.order[2]].name.toLowerCase()}, it scores ${s[weights.order[2]] >= 0.5 ? "strongly" : "modestly"}.`,
+    p.flags.brunch ? `It serves brunch, so a late start still works.` : `It is a good fit for an early start.`,
+    p.flags.coffee ? `Coffee is on the menu for a second cup.` : `Plan for a relaxed visit.`,
+    `Check the hours before you go, since breakfast spots often close early.`
+  ];
+  let text = parts.join(" ");
+  for (const pad of pads) {
+    if (words(text).length >= 95) break;
+    text += " " + pad;
+  }
+  let w = words(text);
+  if (w.length > 108) {
+    // Drop the evidence-amenities sentence first, then hard-trim at a sentence end.
+    const trimmed = [];
+    let count = 0;
+    for (const sent of text.split(/(?<=[.!?”])\s+/)) {
+      const n = words(sent).length;
+      if (count + n > 108 && count >= 85) break;
+      trimmed.push(sent); count += n;
+    }
+    text = trimmed.join(" ");
+  }
+  return text;
+}
+
+/* =====================================================================
+   SCREEN 4: RESULTS
+   ===================================================================== */
+function starsHTML(r) {
+  const pct = Math.max(0, Math.min(100, (r / 5) * 100));
+  return `<span class="stars" aria-label="${r.toFixed(1)} out of 5 stars">★★★★★<span class="fill" style="width:${pct}%">★★★★★</span></span>`;
+}
+
+function yelpLink(p) {
+  const loc = p.address && !p.address.startsWith("Sample") ? p.address : (state.coords ? `${state.coords.lat},${state.coords.lng}` : "");
+  return "https://www.yelp.com/search?find_desc=" + encodeURIComponent(p.name) + (loc ? "&find_loc=" + encodeURIComponent(loc) : "");
+}
+
+function renderWeights(weights) {
+  const max = weights.w[weights.order[0]];
+  $("weights-chart").innerHTML = weights.order.map(id => {
+    const f = F[id], pct = Math.round(weights.w[id] * 100);
+    return `<div class="wrow"><span>${f.icon} ${esc(f.name)}</span>
+      <div class="wbar"><span style="width:${(weights.w[id] / max) * 100}%"></span></div><b>${pct}%</b></div>`;
+  }).join("");
+}
+
+async function showResults() {
+  show("results");
+  const weights = computeWeights();
+  renderWeights(weights);
+  const list = $("results-list");
+  list.innerHTML = `<div class="loading"><div class="spinner"></div>Cooking up your picks…</div>`;
+  $("results-sub").textContent = `Independent breakfast spots within ${state.miles} mile${state.miles > 1 ? "s" : ""}, ranked by your bracket.`;
+  $("data-note").textContent = "";
+
+  try {
+    if (isLive() && !state.coords) throw new Error("We need your location to find live restaurants. Go back, allow location access, and try again.");
+    const center = state.coords || DEMO_CENTER;
+    const raw = await prefetchPlaces();
+    const { top, notes, considered } = rankPlaces(raw, center, state.miles, weights);
+    if (!top.length) {
+      list.innerHTML = `<div class="card center"><p><b>No independent breakfast spots turned up within ${state.miles} miles.</b></p>
+        <p class="sub">Try a bigger distance.</p><button class="btn secondary" onclick="show('distance')">Change distance</button></div>`;
+      return;
+    }
+    list.innerHTML = top.map((p, i) => {
+      const href = p.website || p.mapsUrl || yelpLink(p);
+      const tags = weights.order.slice(0, 3).filter(id => p.scores[id] >= 0.5).map(id => `<span class="tag">${F[id].icon} ${esc(F[id].name)}</span>`).join("");
+      return `<article class="card result">
+        <div class="rank">${i + 1}</div>
+        <div>
+          <a class="r-name" href="${esc(href)}" target="_blank" rel="noopener">${esc(p.name)}</a>
+          <div class="r-meta">
+            ${p.rating ? `<span>${starsHTML(p.rating)} <b>${p.rating.toFixed(1)}</b> · ${p.count.toLocaleString()} Google reviews</span>` : `<span>No rating yet</span>`}
+            <span>📍 ${p.miles.toFixed(1)} mi</span>
+            ${p.price ? `<span>${"$".repeat(p.price)}</span>` : ""}
+            <span class="match">${p.match}% match</span>
+          </div>
+          ${tags ? `<div class="tags">${tags}</div>` : ""}
+          <p class="r-review">${esc(writeReview(p, weights, i))}</p>
+          <div class="r-links">
+            ${p.website ? `<a href="${esc(p.website)}" target="_blank" rel="noopener">Website</a>` : ""}
+            ${p.mapsUrl ? `<a href="${esc(p.mapsUrl)}" target="_blank" rel="noopener">Google Maps</a>` : ""}
+            <a href="${esc(yelpLink(p))}" target="_blank" rel="noopener">See on Yelp</a>
+          </div>
+        </div>
+      </article>`;
+    }).join("");
+    const modeNote = isLive()
+      ? "Ratings and reviews from Google. Reviews written by the app from Google data and your bracket."
+      : "Demo mode: these are sample restaurants. Add a Google Maps API key on the distance screen for real places near you.";
+    $("data-note").textContent = [modeNote, `Compared ${considered} spot${considered === 1 ? "" : "s"}.`].concat(notes).join(" ");
+  } catch (e) {
+    list.innerHTML = `<div class="card center"><p><b>We couldn't load restaurants.</b></p><p class="sub">${esc(e.message || e)}</p>
+      <button class="btn secondary" onclick="state.placesPromise=null;showResults()">Try again</button></div>`;
+  }
+}
+
+/* =====================================================================
+   WIRING
+   ===================================================================== */
+$("btn-start").addEventListener("click", () => {
+  refreshModePill();
+  brewTo("distance", 1100, () => { if (!state.coords) locate(); });
+});
+
+$("miles-range").addEventListener("input", e => setMiles(e.target.value));
+$("miles-num").addEventListener("change", e => setMiles(e.target.value));
+["miles-range", "miles-num"].forEach(id => $(id).addEventListener("change", () => {
+  if (state.coords) setStatus("📍 Location found. Searching within " + state.miles + " miles.", "ok");
+  prefetchPlaces();
+}));
+
+$("btn-bracket").addEventListener("click", () => {
+  prefetchPlaces();
+  state.picks = [];
+  renderBracket();
+  brewTo("bracket");
+});
+
+$("btn-save-key").addEventListener("click", () => {
+  const v = $("key-input").value.trim();
+  if (v) store.set("bbc_google_key", v);
+  state.placesPromise = null;
+  refreshModePill();
+  if (!state.coords) locate(); else prefetchPlaces();
+});
+$("btn-clear-key").addEventListener("click", () => {
+  store.del("bbc_google_key");
+  state.placesPromise = null;
+  refreshModePill();
+  prefetchPlaces();
+});
+
+$("btn-undo").addEventListener("click", () => { state.picks.pop(); renderBracket(); });
+$("btn-reseed").addEventListener("click", reseed);
+$("btn-results").addEventListener("click", () => brewTo("results", 1300, showResults));
+$("btn-again").addEventListener("click", () => {
+  state.picks = [];
+  state.seeds = DEFAULT_SEEDS.slice();
+  brewTo("distance");
+});
+
+setMiles(5);
+refreshModePill();
+</script>
+</body>
+</html>
